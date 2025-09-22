@@ -53,6 +53,9 @@ This project automates the creation of Zsh tab-completion for gcloud commands by
 
 The GitHub Actions workflow runs weekly (Sundays) to generate and release updated completions. Releases are tagged with the gcloud CLI version (e.g., `123.0.0`) and include the `_gcloud` file as an asset.
 
+### Disclaimer
+The generated completions are based on the gcloud CLI metadata accessible under the authenticated account used during generation. This may not include all possible commands if certain components or permissions are restricted. The released versions reflect the latest automated run and might not cover everything. However, the pipeline defaults still cover most command combinations and custom runs are not required in most cases. For comprehensive completions tailored to your account, run the scripts manually: first `python generate_json_from_gcloud_cli.py` to extract metadata, then `python generate_zsh_from_json.py gcloud_completions.json _gcloud` to generate the script.
+
 ## Contributing
 
 Contributions are welcome! Please open issues or pull requests for improvements.

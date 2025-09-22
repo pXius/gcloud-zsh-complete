@@ -24,7 +24,16 @@ jobs:
         run: python generate_zsh_from_json.py gcloud_completions.json _gcloud
       - name: Get gcloud version
         run: echo "GCLOUD_VERSION=$(gcloud version | head -1 | awk '{print $4}')" >> $GITHUB_ENV
+      - name: Check if release exists
+        run: |
+          if gh release view ${{ env.GCLOUD_VERSION }} >/dev/null 2>&1; then
+            echo "Release ${{ env.GCLOUD_VERSION }} already exists. Skipping creation."
+            echo "SKIP_RELEASE=true" >> $GITHUB_ENV
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Create release
+        if: env.SKIP_RELEASE != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.GCLOUD_VERSION }}
