@@ -1,0 +1,19 @@
+[env]
+MISE_PYTHON_VENV=".venv"
+
+_.python.venv = { path = ".venv", create = true }
+
+[settings]
+python.uv_venv_auto = true
+
+[tools]
+python = "3.13"
+
+[tasks.generate_json]
+description = "Extract Json from gcloud cli"
+run = "python gcloud_crawler.py"
+
+[tasks.generate_zsh_completions]
+description = "Generate the ZSH completions from the json"
+run = "python generate_zsh_from_json.py gcloud_completions.json _gcloud"
+

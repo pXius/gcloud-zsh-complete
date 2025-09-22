@@ -1,0 +1,33 @@
+name: Weekly gcloud completions update
+
+on:
+  schedule:
+    - cron: "0 0 * * 0" # Every Sunday at midnight UTC
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          version: latest
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run crawler
+        run: python generate_json_from_gcloud_cli.py
+      - name: Generate Zsh script
+        run: python generate_zsh_from_json.py gcloud_completions.json _gcloud
+      - name: Get gcloud version
+        run: echo "GCLOUD_VERSION=$(gcloud version | head -1 | awk '{print $4}')" >> $GITHUB_ENV
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.GCLOUD_VERSION }}
+          name: gcloud completions ${{ env.GCLOUD_VERSION }}
+          body: Weekly update of gcloud completions for gcloud CLI version ${{ env.GCLOUD_VERSION }}
+          files: _gcloud
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
